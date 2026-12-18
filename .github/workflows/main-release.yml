@@ -1,0 +1,49 @@
+name: main-release
+
+# Pushes to main (a merged pull request from staging): semantic-release reads the Conventional Commits
+# since the last tag and creates the next version vX.Y.Z with a GitHub release; binaries.yml then attaches
+# the server for each platform. feat raises the minor version, a breaking change the major, fix and perf
+# the patch; other types make no release. Nothing is committed back to main.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: main-release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      published: ${{ steps.release.outputs.new_release_published }}
+      version: ${{ steps.release.outputs.new_release_version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: release
+        uses: cycjimmy/semantic-release-action@v8
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  binaries:
+    needs: version
+    if: needs.version.outputs.published == 'true'
+    uses: ./.github/workflows/binaries.yml
+    with:
+      ref: v${{ needs.version.outputs.version }}
+      version: ${{ needs.version.outputs.version }}
+      release: true
+    secrets: inherit
