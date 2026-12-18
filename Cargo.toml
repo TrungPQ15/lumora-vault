@@ -38,3 +38,11 @@ uuid = { version = "1.29.3", features = ["v7", "serde"] }
 walkdir = "3.1.1"
 wiremock = "0.6.5"
 vault-core = { path = "crates/vault-core" }
+
+# Dependencies such as LanceDB are large; leaving their debug info out keeps
+# local and CI builds several times smaller and faster to link.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
