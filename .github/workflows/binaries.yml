@@ -1,0 +1,95 @@
+name: binaries
+
+# Builds lumora-vault-server for each platform. Called by staging-cd.yml (a release candidate, kept as
+# workflow artifacts) and main-release.yml (attached to the GitHub release of the new version).
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit or tag to build.
+        type: string
+        required: true
+      version:
+        description: Version to stamp into Cargo.toml; empty keeps the one in the repository.
+        type: string
+        default: ""
+      release:
+        description: Attach the archives to the GitHub release v<version> instead of keeping them as artifacts.
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Server binary (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: macos-latest
+            target: x86_64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    # A cold release build of LanceDB takes over an hour on the 3-core macOS runners.
+    timeout-minutes: 150
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Stamp the version
+        if: inputs.version != ''
+        shell: bash
+        run: |
+          perl -0pi -e 's/^version = ".*?"/version = "$ENV{VERSION}"/m' Cargo.toml
+          cargo update --workspace
+      - name: Build
+        run: cargo build --release --target ${{ matrix.target }} -p vault-server
+      - name: Package
+        shell: bash
+        run: |
+          label="${VERSION:-$(git rev-parse --short HEAD)}"
+          name="lumora-vault-server-v${label}-${{ matrix.target }}"
+          mkdir "$name"
+          cp README.md LICENSE "$name/"
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp "target/${{ matrix.target }}/release/lumora-vault-server.exe" "$name/"
+            7z a "$name.zip" "$name" > /dev/null
+            echo "ASSET=$name.zip" >> "$GITHUB_ENV"
+          else
+            cp "target/${{ matrix.target }}/release/lumora-vault-server" "$name/"
+            tar czf "$name.tar.gz" "$name"
+            echo "ASSET=$name.tar.gz" >> "$GITHUB_ENV"
+          fi
+      - name: Keep as an artifact
+        if: ${{ !inputs.release }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ASSET }}
+          path: ${{ env.ASSET }}
+          retention-days: 14
+      - name: Attach to the release
+        if: inputs.release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "v${VERSION}" "$ASSET" --clobber --repo "$GITHUB_REPOSITORY"

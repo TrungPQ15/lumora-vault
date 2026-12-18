@@ -1,0 +1,21 @@
+name: main-pr-ci
+
+# The release gates: pull requests into staging and main run the shared checks in checks.yml.
+
+on:
+  pull_request:
+    branches:
+      - staging
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: main-pr-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+    secrets: inherit
