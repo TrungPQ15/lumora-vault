@@ -1,6 +1,7 @@
 # Lumora Vault
 
-[![CI](https://github.com/TrungPQ15/lumora-vault/actions/workflows/ci.yml/badge.svg)](https://github.com/TrungPQ15/lumora-vault/actions/workflows/ci.yml)
+[![develop-ci](https://github.com/TrungPQ15/lumora-vault/actions/workflows/develop-ci.yml/badge.svg?branch=develop)](https://github.com/TrungPQ15/lumora-vault/actions/workflows/develop-ci.yml)
+[![main-release](https://github.com/TrungPQ15/lumora-vault/actions/workflows/main-release.yml/badge.svg)](https://github.com/TrungPQ15/lumora-vault/actions/workflows/main-release.yml)
 [![Release](https://img.shields.io/github/v/release/TrungPQ15/lumora-vault?sort=semver)](https://github.com/TrungPQ15/lumora-vault/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Rust 2024](https://img.shields.io/badge/rust-2024_edition-orange.svg)
@@ -117,14 +118,41 @@ let answer = vault
 
 ```toml
 [dependencies]
-vault-core = { git = "https://github.com/TrungPQ15/lumora-vault", tag = "v0.1.0" }
+vault-core = { git = "https://github.com/TrungPQ15/lumora-vault", tag = "v1.0.0" }
 ```
 
 ## Documentation
 
 - [Architecture](docs/architecture.md): how the pieces fit together.
 - [HTTP API](docs/api.md): every endpoint and event.
-- [Contributing](CONTRIBUTING.md) and [security policy](SECURITY.md).
+- [Extending](docs/extending.md): add a model backend, a vector store, a
+  workflow, an endpoint or a document type.
+- [Coding rules](docs/coding-rules.md), [contributing](CONTRIBUTING.md) and
+  [security policy](SECURITY.md).
+
+## Branches and releases
+
+Work goes from a branch to `develop`, then `staging`, then `main`, always by
+pull request:
+
+```text
+feature/…  ──PR──▶  develop  ──PR──▶  staging  ──PR──▶  main  ──▶  vX.Y.Z
+   fix/…                                                  │
+                    develop  ◀─────────PR (merge back)────┘
+```
+
+| Workflow          | Runs on                              | Does                                                                    |
+| ----------------- | ------------------------------------ | ----------------------------------------------------------------------- |
+| `branch-flow.yml` | pull requests into the three branches | Fails a pull request that skips a step, such as a feature into `main`   |
+| `develop-ci.yml`  | pull requests into and pushes to `develop` | `checks.yml`: format, clippy, docs, secret scan, tests on Linux, macOS and Windows |
+| `main-pr-ci.yml`  | pull requests into `staging` and `main` | The same checks, as the release gate                                  |
+| `staging-cd.yml`  | pushes to `staging`                  | Builds a release candidate of the server for every platform (artifacts) |
+| `main-release.yml`| pushes to `main`                     | semantic-release creates `vX.Y.Z` and attaches the server binaries     |
+
+Versions follow [Conventional Commits](https://www.conventionalcommits.org):
+`feat` raises the minor version, a breaking change the major, `fix` and `perf`
+the patch. The rulesets in [`.github/rulesets`](.github/rulesets) protect the
+three branches; see [CONTRIBUTING.md](CONTRIBUTING.md#branch-rules).
 
 ## Roadmap
 
