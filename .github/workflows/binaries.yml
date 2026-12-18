@@ -41,7 +41,8 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    # A cold release build of LanceDB takes over an hour on the 3-core macOS runners.
+    timeout-minutes: 150
     env:
       VERSION: ${{ inputs.version }}
     steps:
