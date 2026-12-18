@@ -1,0 +1,35 @@
+name: branch-flow
+
+# The release flow, checked on every pull request into a long-lived branch (a required check in the rulesets):
+#   work branch -> develop -> staging -> main, then main is merged back into develop.
+# A pull request in any other direction fails, so nothing reaches main (a release) without going through staging.
+
+on:
+  pull_request:
+    branches: [develop, staging, main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  flow:
+    name: Branch flow
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check where the pull request comes from
+        env:
+          SOURCE: ${{ github.head_ref }}
+          TARGET: ${{ github.base_ref }}
+        run: |
+          ok=""
+          case "$TARGET:$SOURCE" in
+            develop:staging) ;;
+            develop:*) ok=1 ;;
+            staging:develop) ok=1 ;;
+            main:staging) ok=1 ;;
+          esac
+          if [ -z "$ok" ]; then
+            echo "::error title=Wrong branch flow::$SOURCE cannot be merged into $TARGET. Allowed: any work branch -> develop; develop -> staging; staging -> main; main -> develop."
+            exit 1
+          fi
+          echo "$SOURCE -> $TARGET follows the release flow."
