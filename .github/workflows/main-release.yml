@@ -47,3 +47,26 @@ jobs:
       version: ${{ needs.version.outputs.version }}
       release: true
     secrets: inherit
+
+  publish:
+    name: Publish to production
+    needs: [version, binaries]
+    # Runs after every push to main, also when no new version was released (the build job is then skipped).
+    if: always() && needs.version.result == 'success' && (needs.binaries.result == 'success' || needs.binaries.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Records a "production" deployment on the repository, linked to the new release, else to the latest one.
+    environment:
+      name: production
+      url: ${{ github.server_url }}/${{ github.repository }}/releases/${{ needs.version.outputs.published == 'true' && format('tag/v{0}', needs.version.outputs.version) || 'latest' }}
+    steps:
+      - name: Summarise the release
+        env:
+          PUBLISHED: ${{ needs.version.outputs.published }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          if [ "$PUBLISHED" = "true" ]; then
+            echo "### v$VERSION released with downloads for every platform" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### No new version: the commits since the last release make none (docs, ci, chore…)" >> "$GITHUB_STEP_SUMMARY"
+          fi
