@@ -146,8 +146,8 @@ feature/…  ──PR──▶  develop  ──PR──▶  staging  ──PR─
 | `branch-flow.yml` | pull requests into the three branches | Fails a pull request that skips a step, such as a feature into `main`   |
 | `develop-ci.yml`  | pull requests into and pushes to `develop` | `checks.yml`: format, clippy, docs, secret scan, tests on Linux, macOS and Windows |
 | `main-pr-ci.yml`  | pull requests into `staging` and `main` | The same checks, as the release gate                                  |
-| `staging-cd.yml`  | pushes to `staging`                  | Builds a release candidate of the server for every platform (artifacts) |
-| `main-release.yml`| pushes to `main`                     | semantic-release creates `vX.Y.Z` and attaches the server binaries     |
+| `staging-cd.yml`  | pushes to `staging`                  | Builds a release candidate of the server for every platform (artifacts) and records a `staging` deployment |
+| `main-release.yml`| pushes to `main`                     | semantic-release creates `vX.Y.Z`, attaches the server binaries and records a `production` deployment |
 
 Versions follow [Conventional Commits](https://www.conventionalcommits.org):
 `feat` raises the minor version, a breaking change the major, `fix` and `perf`
