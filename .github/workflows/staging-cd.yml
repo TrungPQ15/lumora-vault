@@ -22,3 +22,20 @@ jobs:
     with:
       ref: ${{ github.sha }}
     secrets: inherit
+
+  publish:
+    name: Publish to staging
+    needs: candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Records a "staging" deployment on the repository, linked to this run and its release-candidate artifacts.
+    environment:
+      name: staging
+      url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Summarise the release candidate
+        run: |
+          {
+            echo "### Release candidate ready"
+            echo "Commit \`${GITHUB_SHA::7}\` built for every platform. Download the server binaries from this run's artifacts."
+          } >> "$GITHUB_STEP_SUMMARY"
