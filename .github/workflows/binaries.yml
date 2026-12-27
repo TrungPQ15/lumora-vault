@@ -1,7 +1,7 @@
 name: binaries
 
 # Builds lumora-vault-server for each platform. Called by staging-cd.yml (a release candidate, kept as
-# workflow artifacts) and main-release.yml (attached to the GitHub release of the new version).
+# workflow artifacts) and main-release.yml (attached to the draft release of the new version).
 
 on:
   workflow_call:
@@ -15,7 +15,7 @@ on:
         type: string
         default: ""
       release:
-        description: Attach the archives to the GitHub release v<version> instead of keeping them as artifacts.
+        description: Attach the archives to the draft release v<version> instead of keeping them as artifacts.
         type: boolean
         default: false
 

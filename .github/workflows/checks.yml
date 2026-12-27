@@ -2,7 +2,8 @@ name: checks
 
 # Shared checks, called by develop-ci.yml and main-pr-ci.yml. The rulesets require "checks / Build" and
 # "checks / Tests", so a pull request cannot merge unless the code is formatted, lint-free, documented,
-# free of leaked secrets, and every test passes on Linux, macOS and Windows.
+# free of leaked secrets, and every test passes on Linux and Windows. GitHub's macOS runners are scarce and
+# the code has no platform-specific part, so the tests run on macOS once, as the last gate into main.
 
 on:
   workflow_call:
@@ -49,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(github.base_ref == 'main' && '["ubuntu-latest", "macos-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
