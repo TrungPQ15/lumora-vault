@@ -1,9 +1,10 @@
 name: main-release
 
 # Pushes to main (a merged pull request from staging): semantic-release reads the Conventional Commits
-# since the last tag and creates the next version vX.Y.Z with a GitHub release; binaries.yml then attaches
-# the server for each platform. feat raises the minor version, a breaking change the major, fix and perf
-# the patch; other types make no release. Nothing is committed back to main.
+# since the last tag and prepares the next version vX.Y.Z as a draft release, which only maintainers see.
+# binaries.yml attaches the server for each platform to it, and the production job publishes it once they
+# are all there. feat raises the minor version, a breaking change the major, fix and perf the patch; other
+# types make no release. Nothing is committed back to main.
 
 on:
   push:
@@ -56,10 +57,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # Records a "production" deployment on the repository, linked to the new release, else to the latest one.
+    # If a build failed, this job does not run and the release stays a draft: rerun the failed jobs.
     environment:
       name: production
       url: ${{ github.server_url }}/${{ github.repository }}/releases/${{ needs.version.outputs.published == 'true' && format('tag/v{0}', needs.version.outputs.version) || 'latest' }}
     steps:
+      - name: Publish the release
+        if: needs.version.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.version.outputs.version }}
+        run: |
+          files=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          echo "$files"
+          for wanted in aarch64-apple-darwin.tar.gz x86_64-apple-darwin.tar.gz x86_64-pc-windows-msvc.zip x86_64-unknown-linux-gnu.tar.gz; do
+            grep -qxF "lumora-vault-server-$TAG-$wanted" <<< "$files" || { echo "::error::$TAG has no file for $wanted"; exit 1; }
+          done
+          gh release edit "$TAG" --draft=false --latest
       - name: Summarise the release
         env:
           PUBLISHED: ${{ needs.version.outputs.published }}

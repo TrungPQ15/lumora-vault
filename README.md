@@ -144,10 +144,10 @@ feature/…  ──PR──▶  develop  ──PR──▶  staging  ──PR─
 | Workflow          | Runs on                              | Does                                                                    |
 | ----------------- | ------------------------------------ | ----------------------------------------------------------------------- |
 | `branch-flow.yml` | pull requests into the three branches | Fails a pull request that skips a step, such as a feature into `main`   |
-| `develop-ci.yml`  | pull requests into and pushes to `develop` | `checks.yml`: format, clippy, docs, secret scan, tests on Linux, macOS and Windows |
-| `main-pr-ci.yml`  | pull requests into `staging` and `main` | The same checks, as the release gate                                  |
+| `develop-ci.yml`  | pull requests into and pushes to `develop` | `checks.yml`: format, clippy, docs, secret scan, tests on Linux and Windows |
+| `main-pr-ci.yml`  | pull requests into `staging` and `main` | The same checks, as the release gate; into `main` the tests also run on macOS |
 | `staging-cd.yml`  | pushes to `staging`                  | Builds a release candidate of the server for every platform (artifacts) and records a `staging` deployment |
-| `main-release.yml`| pushes to `main`                     | semantic-release creates `vX.Y.Z`, attaches the server binaries and records a `production` deployment |
+| `main-release.yml`| pushes to `main`                     | semantic-release prepares `vX.Y.Z` as a draft, the server binaries are attached, and the `production` job then publishes it |
 
 Versions follow [Conventional Commits](https://www.conventionalcommits.org):
 `feat` raises the minor version, a breaking change the major, `fix` and `perf`
@@ -160,6 +160,19 @@ three branches; see [CONTRIBUTING.md](CONTRIBUTING.md#branch-rules).
 - Custom workflows defined by the user.
 - Agent tools: read and write files in a chosen folder, with approval.
 - Optional PostgreSQL + pgvector store for a shared team server, with sign-in.
+
+## Support the project
+
+[![Buy me a coffee](docs/buy-me-a-coffee.svg)](https://github.com/sponsors/TrungPQ15?frequency=one-time)
+
+Lumora Vault is free and open source. If it is useful to you:
+
+- buy me a coffee once, or
+  [sponsor its development](https://github.com/sponsors/TrungPQ15) every month,
+  to fund fixes, testing on every platform and new features;
+- star the repository, or tell someone who needs a private AI workspace;
+- report bugs and suggest ideas in the
+  [issues](https://github.com/TrungPQ15/lumora-vault/issues).
 
 ## License
 
