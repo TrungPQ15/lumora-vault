@@ -144,8 +144,8 @@ feature/…  ──PR──▶  develop  ──PR──▶  staging  ──PR─
 | Workflow          | Runs on                              | Does                                                                    |
 | ----------------- | ------------------------------------ | ----------------------------------------------------------------------- |
 | `branch-flow.yml` | pull requests into the three branches | Fails a pull request that skips a step, such as a feature into `main`   |
-| `develop-ci.yml`  | pull requests into and pushes to `develop` | `checks.yml`: format, clippy, docs, secret scan, tests on Linux, macOS and Windows |
-| `main-pr-ci.yml`  | pull requests into `staging` and `main` | The same checks, as the release gate                                  |
+| `develop-ci.yml`  | pull requests into and pushes to `develop` | `checks.yml`: format, clippy, docs, secret scan, tests on Linux and Windows |
+| `main-pr-ci.yml`  | pull requests into `staging` and `main` | The same checks, as the release gate; into `main` the tests also run on macOS |
 | `staging-cd.yml`  | pushes to `staging`                  | Builds a release candidate of the server for every platform (artifacts) and records a `staging` deployment |
 | `main-release.yml`| pushes to `main`                     | semantic-release prepares `vX.Y.Z` as a draft, the server binaries are attached, and the `production` job then publishes it |
 
