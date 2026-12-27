@@ -29,7 +29,10 @@ The first build compiles LanceDB and takes several minutes.
 3. To release, open a pull request from `develop` into `staging`, try the
    release candidate built by `staging-cd`, then open one from `staging` into
    `main`. Use merge commits for these two, so the branches share history.
-4. After a release, merge `main` back into `develop` if they differ.
+4. A new version stays a draft until the server for every platform is attached.
+   If a build fails, rerun the failed jobs of `main-release`; the last job
+   publishes it.
+5. After a release, merge `main` back into `develop` if they differ.
 
 The `branch-flow` check fails a pull request that skips a step.
 
